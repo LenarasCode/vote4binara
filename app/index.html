@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Жасыл ұрпақ</title>
+<meta name="description" content="Все ивенты лицея №165 в одном месте: даты, напоминания и игры с баллами.">
+<meta name="theme-color" content="#07110B">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Onest:wght@400;500;700&family=Caveat:wght@700&display=swap">
+<style>
+/* Layout: phone app with a bottom tab bar; campaign green ground, yellow for what matters, pink for points. */
+:root{
+  --bg:#07110B; --panel:#12261a; --panel2:#183323; --line:#2c5038; --text:#fff; --muted:#b9cbbf;
+  --green:#1FA04A; --green-d:#15803A; --yellow:#F4DA1F; --on-y:#07110B; --pink:#FF8FBF; --red:#ff6b6b;
+  --display:"Dela Gothic One","Arial Black",sans-serif; --body:"Onest","Segoe UI",Arial,sans-serif; --hand:"Caveat","Comic Sans MS",cursive;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background:radial-gradient(700px 480px at 95% -5%,rgba(31,160,74,.5),transparent 60%),radial-gradient(600px 500px at -10% 40%,rgba(244,218,31,.1),transparent 60%),var(--bg);background-attachment:fixed;color:var(--text);font-family:var(--body);font-size:16px;line-height:1.45}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.app{max-width:520px;margin-inline:auto;padding-inline:16px;padding-top:calc(env(safe-area-inset-top,0px) + 14px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 96px);display:flex;flex-direction:column;gap:16px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand img{width:40px;height:40px;border-radius:12px;flex:none}
+.brand b{font-family:var(--display);font-weight:400;font-size:1.05rem;color:var(--yellow);display:block;line-height:1.1}
+.brand small{color:var(--muted);font-size:.78rem}
+.pts{font-family:var(--hand);font-size:1.6rem;color:var(--pink);line-height:1;white-space:nowrap}
+h1,h2{font-family:var(--display);font-weight:400;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:1.6rem;color:var(--yellow)}
+h2{font-size:1.1rem}
+p{margin:0}
+.muted{color:var(--muted);font-size:.9rem}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.btn{border:0;border-radius:999px;padding:12px 18px;font-weight:700;background:var(--yellow);color:var(--on-y);min-height:44px;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.btn.green{background:var(--green-d);color:#fff}
+.btn.ghost{background:transparent;color:var(--text);border:2px solid var(--line);box-shadow:none}
+.btn.small{padding:8px 14px;min-height:38px;font-size:.9rem}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.btn[aria-pressed="true"]{background:var(--green);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{min-width:0}
+label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+input,select,textarea{background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;text-transform:none;letter-spacing:0;font-size:1rem}
+textarea{min-height:90px;resize:vertical}
+.err{color:var(--red);font-weight:700;font-size:.9rem}
+.ok{color:#7fe3a0;font-weight:700;font-size:.9rem}
+
+/* next event hero */
+.hero{background:linear-gradient(150deg,var(--green-d),#0c4a24);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.4)}
+.hero .tag{align-self:flex-start;background:var(--yellow);color:var(--on-y);border-radius:999px;padding:4px 10px;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.hero h2{font-size:1.35rem}
+.count{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.count div{background:rgba(7,17,11,.45);border-radius:14px;padding:8px 4px;text-align:center}
+.count b{display:block;font-family:var(--display);font-weight:400;font-size:1.5rem;color:var(--yellow);font-variant-numeric:tabular-nums;line-height:1.1}
+.count span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+
+/* event cards */
+.list{display:flex;flex-direction:column;gap:12px}
+.ev{display:grid;grid-template-columns:64px 1fr;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px}
+.ev.past{opacity:.55}
+.date{background:var(--yellow);color:var(--on-y);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 0;height:72px}
+.date b{font-family:var(--display);font-weight:400;font-size:1.6rem;line-height:1}
+.date span{font-size:.75rem;font-weight:700;text-transform:uppercase}
+.ev .body{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ev h3{margin:0;font-size:1.02rem;line-height:1.25}
+.chip{align-self:flex-start;font-size:.72rem;font-weight:700;border-radius:999px;padding:3px 9px;background:rgba(255,143,191,.16);color:var(--pink);text-transform:uppercase;letter-spacing:.05em}
+.meta{font-size:.88rem;color:var(--muted)}
+.codebox{display:flex;gap:8px}
+.codebox input{flex:1}
+
+/* filters */
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.filters button{flex:none;border:2px solid var(--line);background:transparent;border-radius:999px;padding:6px 12px;font-size:.88rem;font-weight:500}
+.filters button[aria-pressed="true"]{background:var(--yellow);color:var(--on-y);border-color:var(--yellow)}
+
+/* calendar */
+.calhead{display:flex;align-items:center;justify-content:space-between}
+.calhead button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:transparent;font-size:1.2rem}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.cal .wd{font-size:.72rem;color:var(--muted);text-transform:uppercase}
+.cal button{aspect-ratio:1;border:0;border-radius:12px;background:var(--panel);font-variant-numeric:tabular-nums;position:relative;font-size:.95rem}
+.cal button.has{background:var(--green-d);font-weight:700}
+.cal button.has::after{content:"";position:absolute;bottom:6px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--yellow)}
+.cal button.today{outline:2px solid var(--yellow)}
+.cal button.sel{background:var(--yellow);color:var(--on-y)}
+.cal button.sel::after{background:var(--on-y)}
+
+/* games */
+.game{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;border:0;border-radius:20px;padding:14px;text-align:left;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.35);text-decoration:none}
+.game u{text-decoration:none;font-size:2rem;text-align:center}
+.game b{display:block;font-family:var(--display);font-weight:400}
+.game small{color:rgba(255,255,255,.85)}
+.game i{font-style:normal;font-family:var(--hand);font-size:1.4rem;color:var(--yellow)}
+.game[disabled]{filter:saturate(.4) brightness(.75);cursor:default}
+.q{background:#fff;color:#0d1f14;border-radius:18px;padding:16px;font-weight:700;font-size:1.05rem}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{border:0;border-radius:16px;padding:12px 14px;text-align:left;font-weight:700;background:#cdeed8;color:#0d1f14}
+.opt.right{background:var(--green);color:#fff}
+.opt.wrong{background:#4a4a55;color:#fff}
+.opt:disabled:not(.right):not(.wrong){opacity:.5}
+.bar{height:8px;border-radius:8px;background:var(--panel2);overflow:hidden}
+.bar div{height:100%;background:var(--pink);width:0}
+.big{font-family:var(--hand);font-size:4.5rem;line-height:1;color:var(--pink)}
+
+/* profile */
+.level{display:flex;align-items:center;gap:14px}
+.level .medal{width:64px;height:64px;border-radius:50%;background:var(--yellow);color:var(--on-y);display:flex;align-items:center;justify-content:center;font-size:2rem;flex:none}
+.hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.hist li{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;border-bottom:1px solid var(--line);padding-bottom:6px}
+.hist li b{color:var(--pink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.team{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.team div{background:var(--panel2);border-radius:14px;padding:10px}
+.team span{display:block;font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.vote{display:flex;align-items:center;gap:12px;background:var(--yellow);color:var(--on-y);border-radius:20px;padding:12px}
+.vote img{width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:62% 30%;border:3px solid var(--on-y);flex:none}
+.vote b{font-family:var(--display);font-weight:400}
+
+/* tab bar */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(7,17,11,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs div{max-width:520px;margin-inline:auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav.tabs button{border:0;background:transparent;padding:10px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.72rem;color:var(--muted);min-height:56px}
+nav.tabs button span{font-size:1.35rem;line-height:1}
+nav.tabs button[aria-current="page"]{color:var(--yellow)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 76px);transform:translateX(-50%);background:var(--pink);color:#2a0716;font-weight:700;border-radius:16px;padding:10px 16px;font-size:.9rem;z-index:6;width:max-content;max-width:calc(100% - 32px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><img src="icon-192.png" alt=""><div><b>Жасыл ұрпақ</b><small>Ивенты лицея №165</small></div></div>
+    <div class="pts" id="ptsTop" aria-label="Мои баллы">0 ★</div>
+  </header>
+
+  <!-- Вход -->
+  <section id="v-start" class="panel" hidden>
+    <h1>Привет! 👋</h1>
+    <p>Здесь все ивенты лицея: даты, место, напоминания. Ходи на ивенты, отмечайся кодовым словом и играй, чтобы набирать баллы.</p>
+    <label>Имя и фамилия<input id="name" maxlength="40" autocomplete="name" placeholder="Алия Сериккызы"></label>
+    <label>Класс<input id="cls" maxlength="4" autocomplete="off" placeholder="9Б"></label>
+    <p class="err" id="startErr" hidden>Напиши имя и класс.</p>
+    <button class="btn" id="startBtn">Начать</button>
+  </section>
+
+  <!-- Афиша -->
+  <section id="v-events" hidden>
+    <div class="list">
+      <div class="hero" id="hero"></div>
+      <div class="panel" id="notifBox">
+        <h2>🔔 Напоминания</h2>
+        <p class="muted" id="notifText">Включи уведомления, и приложение напомнит о ивенте за день и за час, пока оно открыто. Чтобы напоминание пришло точно, даже с закрытым приложением, нажимай «В календарь» у ивента.</p>
+        <div class="row"><button class="btn small" id="notifBtn">Включить уведомления</button><button class="btn small ghost" id="installBtn" hidden>Установить приложение</button></div>
+      </div>
+      <div class="filters" id="filters"></div>
+      <div class="list" id="evList"></div>
+    </div>
+  </section>
+
+  <!-- Календарь -->
+  <section id="v-cal" hidden>
+    <div class="panel">
+      <div class="calhead"><button id="prevM" aria-label="Предыдущий месяц">‹</button><h2 id="monthName"></h2><button id="nextM" aria-label="Следующий месяц">›</button></div>
+      <div class="cal" id="cal"></div>
+    </div>
+    <div class="list" id="dayList" style="margin-top:12px"></div>
+  </section>
+
+  <!-- Игры -->
+  <section id="v-games" hidden>
+    <div class="list" id="gamesMenu">
+      <h1>Игры</h1>
+      <p class="muted">Баллы за игры, ивенты и ежедневный вход. Чем больше следишь за афишей, тем больше баллов.</p>
+      <button class="game" id="gQuiz" style="background:#6741d9"><u>📅</u><span><b>Квиз по афише</b><small>Когда и где пройдут ивенты? 5 вопросов, раз в день</small></span><i id="gQuizPts">+50</i></button>
+      <button class="game" id="gCode" style="background:#c42a7c"><u>🔑</u><span><b>Кодовое слово</b><small>Его объявляют на ивенте. Введи у карточки ивента</small></span><i>+50</i></button>
+      <a class="game" href="../battle.html" style="background:#1b8a45"><u>🏆</u><span><b>Лицей-батл</b><small>Память, знания, математика, физика, география</small></span><i>→</i></a>
+      <button class="game" id="gDaily" style="background:#0b8790" disabled><u>🔥</u><span><b>Серия входов</b><small id="streakText">Заходи каждый день: +5 баллов</small></span><i>+5</i></button>
+    </div>
+    <div class="list" id="quiz" hidden>
+      <div class="row" style="justify-content:space-between;align-items:center"><h2>Квиз по афише</h2><span class="muted" id="qStep"></span></div>
+      <div class="bar"><div id="qBar"></div></div>
+      <div class="q" id="qText"></div>
+      <div class="opts" id="qOpts"></div>
+    </div>
+    <div class="panel" id="quizDone" hidden>
+      <h2>Готово!</h2>
+      <div class="big" id="quizScore">0</div>
+      <p id="quizNote"></p>
+      <button class="btn" id="quizBack">К играм</button>
+    </div>
+  </section>
+
+  <!-- Профиль -->
+  <section id="v-me" hidden>
+    <div class="list">
+      <div class="panel">
+        <div class="level"><div class="medal" id="medal">🌱</div><div><h2 id="meName"></h2><p class="muted" id="meLevel"></p></div></div>
+        <div class="bar"><div id="lvlBar"></div></div>
+        <p class="muted" id="lvlNext"></p>
+      </div>
+      <div class="panel">
+        <h2>История баллов</h2>
+        <ul class="hist" id="hist"></ul>
+      </div>
+      <div class="vote"><img src="../foto-5.jpg" alt="Бинара"><div><b>Vote for Binara</b><p>Спикер проекта и кандидат в президенты SL №165</p></div></div>
+      <div class="panel">
+        <h2>Команда проекта</h2>
+        <div class="team">
+          <div><span>Организатор</span>Алихан</div>
+          <div><span>Дизайнер</span>Нуриман</div>
+          <div><span>Аналитик</span>Бота</div>
+          <div><span>Спикер</span>Бинара</div>
+        </div>
+      </div>
+      <button class="btn ghost small" id="editMe">Изменить имя и класс</button>
+    </div>
+  </section>
+
+  <!-- Админка: #admin -->
+  <section id="v-admin" hidden>
+    <div class="panel">
+      <h1>Добавить ивент</h1>
+      <p class="muted">Заполни форму и нажми «Добавить». Потом скопируй список и вставь его в файл app/events.json на GitHub.</p>
+      <label>Название<input id="aTitle" maxlength="80"></label>
+      <div class="row"><label style="flex:1">Дата<input id="aDate" type="date"></label><label style="flex:1">Время<input id="aTime" type="time" value="14:00"></label></div>
+      <label>Место<input id="aPlace" maxlength="60" placeholder="Актовый зал"></label>
+      <label>Категория<input id="aCat" maxlength="30" placeholder="Праздник, Спорт, Интеллект…"></label>
+      <label>Описание<textarea id="aDesc" maxlength="300"></textarea></label>
+      <label>Кодовое слово (объявить на ивенте)<input id="aCode" maxlength="30"></label>
+      <p class="err" id="aErr" hidden>Нужны название, дата и время.</p>
+      <button class="btn" id="aAdd">Добавить</button>
+      <label>events.json<textarea id="aOut" readonly style="min-height:200px;font-family:monospace;font-size:.8rem"></textarea></label>
+      <button class="btn green small" id="aCopy">Скопировать список</button>
+      <p class="ok" id="aMsg" hidden></p>
+    </div>
+  </section>
+</div>
+
+<nav class="tabs" id="tabs" hidden>
+  <div>
+    <button data-v="events" aria-current="page"><span>📢</span>Афиша</button>
+    <button data-v="cal"><span>📅</span>Календарь</button>
+    <button data-v="games"><span>🎮</span>Игры</button>
+    <button data-v="me"><span>⭐</span>Профиль</button>
+  </div>
+</nav>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const KEY="zhasyl-urpaq-v1";
+let S={me:null,points:[],going:[],checked:[],quizDay:"",lastDay:"",streak:0,notified:[]};
+try{const r=JSON.parse(localStorage.getItem(KEY));if(r)S=Object.assign(S,r)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const dayKey=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const MONTHS=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+const MONTHS_N=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+const MON_S=["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const hash=s=>{let x=5381;for(const ch of s.trim().toLowerCase().replace(/ё/g,"е"))x=((x*33)^ch.codePointAt(0))>>>0;return x.toString(16)};
+let EV=[];
+const when=e=>new Date(e.date+"T"+(e.time||"00:00"));
+const fmtDate=e=>{const d=when(e);return d.getDate()+" "+MONTHS[d.getMonth()]+", "+(e.time||"")};
+const total=()=>S.points.reduce((a,p)=>a+p.pts,0);
+function addPts(pts,label){S.points.push({t:Date.now(),pts,label});save();$("ptsTop").textContent=total()+" ★";toast("+"+pts+" ★ "+label)}
+let tt;function toast(t){const b=$("toast");b.textContent=t;b.hidden=false;clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,2600)}
+
+/* навигация */
+let view="events";
+function go(v){
+  view=v;["start","events","cal","games","me","admin"].forEach(k=>$("v-"+k).hidden=k!==v);
+  $("tabs").hidden=v==="start"||v==="admin";
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"page":"false"));
+  if(v==="events")renderEvents();if(v==="cal")renderCal();if(v==="games")renderGames();if(v==="me")renderMe();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>go(b.dataset.v));
+
+/* вход */
+$("startBtn").onclick=()=>{
+  const n=$("name").value.trim().replace(/\s+/g," "),c=$("cls").value.trim().toUpperCase().replace(/\s+/g,"");
+  if(n.length<2||!c){$("startErr").hidden=false;return}
+  const first=!S.me;S.me={name:n,cls:c};save();if(first)daily();go("events");
+};
+$("editMe").onclick=()=>{$("name").value=S.me.name;$("cls").value=S.me.cls;go("start")};
+
+/* ежедневный бонус */
+function daily(){
+  const today=dayKey();if(S.lastDay===today)return;
+  const y=new Date();y.setDate(y.getDate()-1);
+  S.streak=S.lastDay===dayKey(y)?S.streak+1:1;S.lastDay=today;save();
+  addPts(5,"вход в приложение, серия "+S.streak+" дн.");
+}
+
+/* афиша */
+let filter="Все";
+function upcoming(){const now=Date.now();return EV.filter(e=>when(e).getTime()+3*3600e3>now).sort((a,b)=>when(a)-when(b))}
+function renderEvents(){
+  const up=upcoming(),hero=$("hero");hero.textContent="";
+  if(up.length){
+    const e=up[0];hero.append(el("span","tag","Ближайший ивент"),el("h2",null,e.title),el("p","meta",fmtDate(e)+" · "+(e.place||"")));
+    const c=el("div","count");c.id="count";hero.append(c);tickCount();
+  }else{hero.append(el("span","tag","Афиша"),el("h2",null,"Скоро здесь появятся новые ивенты"),el("p","meta","Загляни позже или включи уведомления."))}
+  const cats=["Все"].concat([...new Set(EV.map(e=>e.category).filter(Boolean))]);
+  const f=$("filters");f.textContent="";
+  cats.forEach(c=>{const b=el("button",null,c);b.setAttribute("aria-pressed",c===filter);b.onclick=()=>{filter=c;renderEvents()};f.append(b)});
+  const now=Date.now();
+  const list=EV.filter(e=>filter==="Все"||e.category===filter).sort((a,b)=>{const pa=when(a)<now-3*3600e3,pb=when(b)<now-3*3600e3;return pa!==pb?(pa?1:-1):(pa?when(b)-when(a):when(a)-when(b))});
+  const box=$("evList");box.textContent="";
+  if(!list.length)box.append(el("p","muted","В этой категории пока нет ивентов."));
+  list.forEach(e=>box.append(card(e)));
+  updateNotifUI();
+}
+function card(e){
+  const d=when(e),past=d.getTime()+3*3600e3<Date.now();
+  const c=el("article","ev"+(past?" past":""));
+  const dt=el("div","date");dt.append(el("b",null,d.getDate()),el("span",null,MON_S[d.getMonth()]));
+  const b=el("div","body");
+  if(e.category)b.append(el("span","chip",e.category));
+  b.append(el("h3",null,e.title),el("p","meta","🕒 "+(e.time||"")+"  📍 "+(e.place||"")));
+  if(e.desc)b.append(el("p","meta",e.desc));
+  if(!past){
+    const r=el("div","row");
+    const go=el("button","btn small"+(S.going.includes(e.id)?"":" ghost"),S.going.includes(e.id)?"✓ Я пойду":"Я пойду");
+    go.setAttribute("aria-pressed",S.going.includes(e.id));
+    go.onclick=()=>{if(S.going.includes(e.id)){S.going=S.going.filter(x=>x!==e.id);save();rerender()}else{S.going.push(e.id);save();addPts(10,"«Я пойду»: "+e.title);rerender()}};
+    const cal=el("button","btn small green","В календарь");cal.onclick=()=>ics(e);
+    r.append(go,cal);b.append(r);
+  }
+  if(e.code&&d.getTime()-3*3600e3<Date.now()){
+    if(S.checked.includes(e.id))b.append(el("p","ok","✓ Ты отметился на этом ивенте"));
+    else{
+      const cb=el("div","codebox"),inp=el("input");inp.placeholder="Кодовое слово с ивента";inp.maxLength=30;inp.setAttribute("aria-label","Кодовое слово");
+      const ok=el("button","btn small","Отметиться");
+      const msg=el("p","err");msg.hidden=true;
+      ok.onclick=()=>{if(hash(inp.value)===e.code){S.checked.push(e.id);save();addPts(50,"был на ивенте: "+e.title);rerender()}else{msg.textContent="Слово не подходит. Проверь, как его объявили на ивенте.";msg.hidden=false}};
+      cb.append(inp,ok);b.append(cb,msg);
+    }
+  }
+  c.append(dt,b);return c;
+}
+function rerender(){if(view==="events")renderEvents();else if(view==="cal")renderDay(selDay)}
+function tickCount(){
+  const c=$("count");if(!c)return;const up=upcoming();if(!up.length)return;
+  let ms=Math.max(0,when(up[0])-Date.now());
+  const parts=[[Math.floor(ms/864e5),"дней"],[Math.floor(ms/36e5)%24,"часов"],[Math.floor(ms/6e4)%60,"минут"],[Math.floor(ms/1e3)%60,"секунд"]];
+  c.textContent="";parts.forEach(([n,l])=>{const d=el("div");d.append(el("b",null,String(n).padStart(2,"0")),el("span",null,l));c.append(d)});
+}
+setInterval(()=>{if(view==="events")tickCount()},1000);
+
+/* файл календаря с напоминаниями */
+function ics(e){
+  const d=when(e),p=n=>String(n).padStart(2,"0");
+  const f=x=>x.getFullYear()+p(x.getMonth()+1)+p(x.getDate())+"T"+p(x.getHours())+p(x.getMinutes())+"00";
+  const end=new Date(d.getTime()+90*6e4),esc=s=>(s||"").replace(/[\\,;]/g,m=>"\\"+m).replace(/\n/g,"\\n");
+  const txt=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Zhasyl Urpaq//RU","BEGIN:VEVENT","UID:"+e.id+"@zhasyl-urpaq","DTSTAMP:"+f(new Date()),"DTSTART:"+f(d),"DTEND:"+f(end),
+    "SUMMARY:"+esc(e.title),"LOCATION:"+esc(e.place),"DESCRIPTION:"+esc(e.desc),
+    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Завтра: "+esc(e.title),"TRIGGER:-P1D","END:VALARM",
+    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Через час: "+esc(e.title),"TRIGGER:-PT1H","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/calendar"}));a.download=e.id+".ics";document.body.append(a);a.click();a.remove();
+  toast("Открой файл, чтобы добавить ивент в календарь");
+}
+
+/* уведомления */
+let reg=null;
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(r=>reg=r).catch(()=>{});
+function updateNotifUI(){
+  const btn=$("notifBtn");
+  if(!("Notification" in window)){btn.hidden=true;$("notifText").textContent="Этот браузер не поддерживает уведомления. Нажимай «В календарь» у ивента, и телефон сам напомнит за день и за час. На iPhone сначала добавь приложение на экран «Домой».";return}
+  if(Notification.permission==="granted"){btn.textContent="✓ Уведомления включены";btn.disabled=true}
+  else if(Notification.permission==="denied"){btn.textContent="Уведомления запрещены в настройках браузера";btn.disabled=true}
+}
+$("notifBtn").onclick=async()=>{try{const r=await Notification.requestPermission();updateNotifUI();if(r==="granted"){notify("Жасыл ұрпақ","Уведомления включены. Напомним о ивентах за день и за час.");checkReminders()}}catch(e){}};
+function notify(title,body){
+  const o={body,icon:"icon-192.png",badge:"icon-192.png"};
+  if(reg&&reg.showNotification)reg.showNotification(title,o).catch(()=>{try{new Notification(title,o)}catch(e){}});
+  else try{new Notification(title,o)}catch(e){}
+}
+function checkReminders(){
+  if(!("Notification" in window)||Notification.permission!=="granted")return;
+  const now=Date.now();
+  upcoming().forEach(e=>{
+    const left=when(e)-now;
+    [["d",864e5,"Завтра"],["h",36e5,"Через час"]].forEach(([k,lim,word])=>{
+      const id=e.id+k;if(left>0&&left<=lim&&!S.notified.includes(id)){S.notified.push(id);save();notify(word+": "+e.title,fmtDate(e)+" · "+(e.place||""))}
+    });
+  });
+}
+setInterval(checkReminders,60e3);
+let deferred=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("installBtn").hidden=false});
+$("installBtn").onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$("installBtn").hidden=true};
+
+/* календарь */
+let calM=new Date();calM.setDate(1);let selDay=dayKey();
+function renderCal(){
+  $("monthName").textContent=MONTHS_N[calM.getMonth()]+" "+calM.getFullYear();
+  const g=$("cal");g.textContent="";
+  ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].forEach(w=>g.append(el("div","wd",w)));
+  const first=(calM.getDay()+6)%7,days=new Date(calM.getFullYear(),calM.getMonth()+1,0).getDate();
+  for(let i=0;i<first;i++)g.append(el("div"));
+  const has=new Set(EV.map(e=>e.date)),today=dayKey();
+  for(let d=1;d<=days;d++){
+    const k=dayKey(new Date(calM.getFullYear(),calM.getMonth(),d));
+    const b=el("button",(has.has(k)?"has ":"")+(k===today?"today ":"")+(k===selDay?"sel":""),d);
+    b.setAttribute("aria-label",d+" "+MONTHS[calM.getMonth()]+(has.has(k)?", есть ивенты":""));
+    b.onclick=()=>{selDay=k;renderCal()};g.append(b);
+  }
+  renderDay(selDay);
+}
+function renderDay(k){
+  const box=$("dayList");box.textContent="";
+  const d=new Date(k+"T00:00");box.append(el("h2",null,d.getDate()+" "+MONTHS[d.getMonth()]));
+  const list=EV.filter(e=>e.date===k).sort((a,b)=>when(a)-when(b));
+  if(!list.length)box.append(el("p","muted","В этот день ивентов нет. Дни с ивентами отмечены зеленым."));
+  list.forEach(e=>box.append(card(e)));
+}
+$("prevM").onclick=()=>{calM.setMonth(calM.getMonth()-1);renderCal()};
+$("nextM").onclick=()=>{calM.setMonth(calM.getMonth()+1);renderCal()};
+
+/* игры */
+function renderGames(){
+  $("gamesMenu").hidden=false;$("quiz").hidden=true;$("quizDone").hidden=true;
+  const done=S.quizDay===dayKey(),enough=upcoming().length>=2;
+  $("gQuiz").disabled=done||!enough;
+  $("gQuizPts").textContent=done?"✓":"+50";
+  $("gQuiz").querySelector("small").textContent=!enough?"Появится, когда в афише будет 2+ ивента":done?"Сыграно сегодня. Приходи завтра":"Когда и где пройдут ивенты? 5 вопросов, раз в день";
+  $("streakText").textContent="Серия: "+S.streak+" дн. подряд. Заходи каждый день, +5 баллов";
+}
+$("gCode").onclick=()=>{go("events");toast("Кодовое слово вводится у карточки ивента после его начала")};
+$("quizBack").onclick=renderGames;
+$("gQuiz").onclick=()=>{
+  const up=upcoming();if(up.length<2)return;
+  const places=[...new Set(EV.map(e=>e.place).filter(Boolean).concat(["Актовый зал","Спортзал","Библиотека","Кабинет 205","Столовая"]))];
+  const qs=[];
+  shuffle(up).forEach(e=>{
+    const right=fmtDate(e).split(",")[0];
+    const dates=new Set([right]);[1,2,3,5,7,-1,-2].forEach(s=>{const x=when(e);x.setDate(x.getDate()+s);dates.add(x.getDate()+" "+MONTHS[x.getMonth()])});
+    qs.push({q:"Когда пройдет «"+e.title+"»?",a:right,o:[right].concat(shuffle([...dates].slice(1)).slice(0,3))});
+    if(e.place)qs.push({q:"Где пройдет «"+e.title+"»?",a:e.place,o:[e.place].concat(shuffle(places.filter(p=>p!==e.place)).slice(0,3))});
+    if(e.time)qs.push({q:"Во сколько начнется «"+e.title+"»?",a:e.time,o:[e.time].concat(shuffle(["08:30","10:00","12:30","13:00","14:00","15:30","16:00","17:00"].filter(t=>t!==e.time)).slice(0,3))});
+  });
+  const set=shuffle(qs).slice(0,5);let i=0,score=0;
+  $("gamesMenu").hidden=true;$("quiz").hidden=false;
+  const next=()=>{
+    if(i===set.length){
+      S.quizDay=dayKey();save();$("quiz").hidden=true;$("quizDone").hidden=false;$("quizScore").textContent="+"+score;
+      $("quizNote").textContent=score?"Ты хорошо знаешь афишу. Баллы начислены.":"В этот раз мимо. Загляни в афишу и приходи завтра.";
+      if(score)addPts(score,"квиз по афише");return;
+    }
+    const q=set[i];$("qStep").textContent=(i+1)+" / "+set.length;$("qBar").style.width=(i/set.length*100)+"%";$("qText").textContent=q.q;
+    const box=$("qOpts");box.textContent="";
+    const btns=shuffle(q.o).map(o=>{const b=el("button","opt",o);b.onclick=()=>{btns.forEach(x=>{x.disabled=true;if(x.textContent===q.a)x.classList.add("right")});if(o===q.a)score+=10;else b.classList.add("wrong");i++;setTimeout(next,900)};box.append(b);return b});
+  };
+  next();
+};
+
+/* профиль */
+const LEVELS=[[0,"🌱","Новичок"],[100,"🌿","Активист"],[300,"🌳","Звезда лицея"],[600,"🏆","Легенда"]];
+function renderMe(){
+  const t=total();let L=LEVELS[0],N=null;LEVELS.forEach((l,i)=>{if(t>=l[0]){L=l;N=LEVELS[i+1]||null}});
+  $("meName").textContent=S.me.name+", "+S.me.cls;$("medal").textContent=L[1];$("meLevel").textContent=L[2]+" · "+t+" баллов";
+  $("lvlBar").style.width=N?((t-L[0])/(N[0]-L[0])*100)+"%":"100%";
+  $("lvlNext").textContent=N?"До уровня «"+N[2]+"» осталось "+(N[0]-t)+" баллов":"Максимальный уровень. Ты легенда!";
+  const h=$("hist");h.textContent="";
+  if(!S.points.length)h.append(el("li","muted","Пока пусто. Отметь «Я пойду» у ивента или сыграй в квиз."));
+  S.points.slice(-15).reverse().forEach(p=>{const li=el("li");li.append(el("span",null,p.label),el("b",null,"+"+p.pts));h.append(li)});
+}
+
+/* админка */
+let draft=[];
+$("aAdd").onclick=()=>{
+  const t=$("aTitle").value.trim(),d=$("aDate").value,tm=$("aTime").value;
+  if(!t||!d||!tm){$("aErr").hidden=false;return}$("aErr").hidden=true;
+  const e={id:"e"+Date.now().toString(36),title:t,date:d,time:tm,place:$("aPlace").value.trim(),category:$("aCat").value.trim(),desc:$("aDesc").value.trim()};
+  if($("aCode").value.trim())e.code=hash($("aCode").value);
+  draft.push(e);$("aOut").value=JSON.stringify(draft,null,1);
+  ["aTitle","aPlace","aDesc","aCode"].forEach(k=>$(k).value="");$("aMsg").textContent="Добавлено: «"+t+"»";$("aMsg").hidden=false;
+};
+$("aCopy").onclick=()=>{const t=$("aOut").value;navigator.clipboard?.writeText(t).then(()=>{$("aMsg").textContent="Скопировано. Вставь в app/events.json на GitHub и сохрани.";$("aMsg").hidden=false},()=>{$("aOut").select()})};
+
+/* старт */
+fetch("events.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{EV=Array.isArray(j)?j:[]}).catch(()=>{EV=[]}).finally(()=>{
+  draft=EV.slice();$("aOut").value=JSON.stringify(draft,null,1);
+  $("ptsTop").textContent=total()+" ★";
+  if(location.hash==="#admin"){go("admin");return}
+  if(!S.me){go("start");return}
+  daily();go("events");checkReminders();
+});
+</script>
+</body>
+</html>
